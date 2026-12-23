@@ -1,0 +1,15 @@
+services:
+  web:
+    build:
+      context: .
+      args:
+        # Nur nötig, wenn die API nicht auf demselben Raspi oder an einem anderen Port läuft
+        API_URL: ${API_URL:-http://host.docker.internal:8090}
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-3090}:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"      # so erreicht die Webseite die API auf demselben Raspi
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    init: true

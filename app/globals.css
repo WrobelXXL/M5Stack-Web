@@ -1,0 +1,109 @@
+/* Der M5Stack liegt auf einer blauen Werkstattmatte. Farben im Schirm wie im Programm des Geräts. */
+:root {
+  --matte: #2f5d7c;
+  --gehaeuse: #2b2e31;
+  --kante: #43484d;
+  --taste: #1c1e20;
+  --druck: #e9eef2;
+  --schirm: #0a0d12;
+  --karte: #181d26;
+  --text: #f2f5f9;
+  --neben: #a3adbb;
+  --akzent: #4c9aff;
+  --warnung: #ffc53d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: var(--matte); }
+body {
+  font: 500 1rem/1.4 Barlow, sans-serif; color: var(--druck);
+  overscroll-behavior: none; -webkit-tap-highlight-color: transparent;
+}
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+
+main {
+  min-height: 100dvh; display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: center;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+           max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+
+/* ---------- Gerät ---------- */
+
+.geraet {
+  --rand: clamp(10px, 3.4vw, 44px);
+  --reihe: clamp(56px, 13vh, 104px);
+  /* so groß, dass Schirm, Tasten und Fußzeile immer ganz sichtbar sind */
+  --b: min(100vw - 24px - 2 * var(--rand), 960px, (100dvh - var(--reihe) - var(--rand) - 76px) * 4 / 3);
+  width: calc(var(--b) + 2 * var(--rand)); padding: var(--rand) var(--rand) 0;
+  background: var(--gehaeuse); border-radius: calc(var(--rand) * 0.8);
+  box-shadow: inset 0 0 0 1px var(--kante), 0 3px 0 #17191b, 0 26px 40px -18px rgb(6 22 34 / .65);
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.schirm {
+  position: relative; aspect-ratio: 4 / 3; background: var(--schirm); color: var(--text);
+  border-radius: 3px; overflow: hidden; container-type: inline-size;
+}
+canvas { display: block; width: 100%; height: 100%; }
+canvas[data-alt="true"] { visibility: hidden; }
+
+.tasten { position: relative; height: var(--reihe); }
+.taste {
+  /* Die Symbole im Bild sitzen bei 68, 160 und 252 von 320 Pixeln, die Tasten genau darunter */
+  position: absolute; top: 0; height: 100%; width: 28.75%; transform: translateX(-50%);
+  background: none; border: 0; padding: 0; cursor: pointer; touch-action: none; display: grid; place-items: center;
+}
+.taste:nth-child(1) { left: 21.25%; }
+.taste:nth-child(2) { left: 50%; }
+.taste:nth-child(3) { left: 78.75%; }
+.taste::before {
+  content: ""; width: 62%; height: min(46%, 40px); border-radius: 99px; background: var(--taste);
+  box-shadow: inset 0 1px 0 #3a3e42, 0 2px 0 #121315; transition: transform 60ms, box-shadow 60ms;
+}
+.taste[data-unten="true"]::before { transform: translateY(2px); background: #121315; box-shadow: inset 0 1px 0 #26292c; }
+.taste:focus-visible { outline: 0; }
+.taste:focus-visible::before { outline: 3px solid var(--text); outline-offset: 3px; }
+span.taste { cursor: default; }
+
+/* ---------- Auf dem Schirm ---------- */
+
+.meldung, .login { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; }
+.meldung { align-items: center; text-align: center; gap: 2cqw; padding: 6cqw; }
+.meldung strong { font-size: clamp(1.05rem, 5.4cqw, 2.4rem); font-weight: 600; line-height: 1.2; }
+.meldung span { font-size: clamp(.875rem, 3.6cqw, 1.4rem); color: var(--neben); }
+
+.login { width: min(72%, 380px); margin: auto; user-select: text; -webkit-user-select: text; }
+.login label { font-weight: 600; margin-bottom: 6px; }
+.login input, .login button { height: 46px; border-radius: 8px; border: 0; padding: 0 14px; }
+.login input { width: 100%; font-size: 1.0625rem; background: var(--karte); box-shadow: inset 0 0 0 1px #6b7788; }
+.login input[aria-invalid="true"] { box-shadow: inset 0 0 0 2px var(--warnung); }
+.login button { margin-top: 10px; background: var(--akzent); color: #06182e; font-weight: 600; cursor: pointer; }
+.login button:disabled { opacity: .7; }
+.login p { min-height: 1.4em; margin-top: 8px; font-size: .9375rem; color: var(--warnung); }
+
+/* ---------- Fußzeile ---------- */
+
+footer { display: flex; align-items: center; gap: 4px; min-height: 48px; }
+footer p { margin-right: 16px; }
+footer button { height: 44px; padding: 0 14px; background: none; border: 0; border-radius: 8px; font-weight: 600; cursor: pointer; }
+footer button:hover { background: rgb(255 255 255 / .12); }
+footer .ton, footer .ton:hover { background: var(--druck); color: #17364a; margin-right: 8px; }
+.nur-pc { display: none; }
+@media (hover: hover) and (pointer: fine) and (min-width: 640px) { .nur-pc { display: block; } }
+@media (display-mode: standalone) { .nur-vollbild { display: none; } }
+
+/* Handy hoch: Platz ist da, also große Tasten für den Daumen */
+@media (orientation: portrait) and (max-width: 640px) {
+  .geraet { --reihe: clamp(96px, 21vh, 176px); }
+  .taste::before { width: 78%; height: min(56%, 76px); }
+}
+/* Handy quer: wenig Höhe, also Tasten flacher und Fußzeile neben das Gerät */
+@media (orientation: landscape) and (max-height: 520px) {
+  main { grid-template: 1fr / 1fr auto; }
+  footer { flex-direction: column; align-self: end; }
+  .geraet {
+    --rand: 10px; --reihe: 54px;
+    --b: min(100vw - 170px, (100dvh - var(--reihe) - var(--rand) - 24px) * 4 / 3);
+  }
+}
+@media (prefers-reduced-motion: reduce) { .taste::before { transition: none; } }
