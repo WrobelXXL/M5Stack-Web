@@ -18,6 +18,10 @@ Der M5Stack im Browser, für PC und Handy. Bild, Ton und Tasten kommen von
 Freiwillig: `WEB_PORT` (3090) und `API_URL` (`http://host.docker.internal:8090`). Nach einer Änderung an
 `API_URL` neu deployen, der Wert wird beim Bauen eingetragen.
 
+Mit eigener Domain, z. B. `m5stack.local`: in Coolify mit **`http://`** eintragen, nicht mit `https://`. Für
+`.local` gibt es kein gültiges Zertifikat, und Browser können dann die Live-Verbindung ablehnen. Die Seite
+zeigt in dem Fall „Verbindung unterbrochen“. Die API braucht keine Domain.
+
 Am Handy lässt sich die Seite über „Zum Home-Bildschirm“ wie eine App ablegen.
 
 ## Aufbau
