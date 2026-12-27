@@ -26,8 +26,9 @@ Am Handy lässt sich die Seite über „Zum Home-Bildschirm“ wie eine App able
 
 ## In Home Assistant einbauen
 
-1. `HOME_ASSISTANT` ist die Adresse, unter der Home Assistant im Browser geöffnet wird. Voreingestellt sind
-   `http://home.local` und `http://homeassistant.local:8123`, mehrere mit Leerzeichen trennen.
+1. Die Karte darf unter `http://home.…` im selben Netz erscheinen (Seite `m5stack.beispiel`, Home Assistant
+   `home.beispiel`), dazu unter `http://home.local` und `http://homeassistant.local:8123`. Andere Adressen kommen in
+   `HOME_ASSISTANT`, mehrere mit Leerzeichen trennen. Handys finden `.local` oft nicht, dafür eine andere Endung nehmen.
 2. In Home Assistant: Einstellungen → Dashboards → ⋮ → **Ressourcen** → hinzufügen:
    `http://m5stack.local/karte.js` (Adresse dieser Webseite), Typ **JavaScript-Modul**.
 3. Dashboard bearbeiten → Karte hinzufügen → **M5Stack**.

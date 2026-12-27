@@ -4,7 +4,8 @@ import type { NextConfig } from "next";
 // Der Wert wird beim Bauen fest eingetragen.
 const API = process.env.API_URL || "http://host.docker.internal:8090";
 
-// Nur diese Adressen dürfen die Karte (app/karte) einbetten, mehrere mit Leerzeichen getrennt
+// Nur diese Adressen dürfen die Karte (app/karte) einbetten, mehrere mit Leerzeichen getrennt.
+// Dazu kommt immer "home" im selben Netz: über m5stack.beispiel aufgerufen darf auch http://home.beispiel
 const HOME_ASSISTANT = process.env.HOME_ASSISTANT || "http://home.local http://homeassistant.local:8123";
 
 const SICHER = [
@@ -19,6 +20,10 @@ const config: NextConfig = {
   headers: async () => [
     { source: "/((?!karte$).*)", headers: [...SICHER, { key: "X-Frame-Options", value: "DENY" }] },
     { source: "/karte", headers: [...SICHER, { key: "Content-Security-Policy", value: `frame-ancestors ${HOME_ASSISTANT}` }] },
+    {
+      source: "/karte", has: [{ type: "host", value: "[a-z0-9-]+\\.(?<netz>[a-z][a-z0-9.-]*)" }],
+      headers: [{ key: "Content-Security-Policy", value: `frame-ancestors http://home.:netz ${HOME_ASSISTANT}` }],
+    },
     // Home Assistant lädt die Karte als Modul von hier, immer in der neuesten Fassung
     { source: "/karte.js", headers: [
       { key: "Access-Control-Allow-Origin", value: "*" }, { key: "Cache-Control", value: "no-cache" },
