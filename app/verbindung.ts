@@ -12,6 +12,8 @@ type Rueckrufe = {
   abgemeldet: () => void;
 };
 
+const LOCH = 0xf81f;                   // diese Farbe ist durchsichtig
+
 export class Verbindung {
   private ws: WebSocket | null = null;
   private schluss = false;
@@ -24,9 +26,13 @@ export class Verbindung {
   private tonEnde = 0;
   private letzterTon = -1e9;
   private ctx: CanvasRenderingContext2D;
+  private fotoCtx: CanvasRenderingContext2D;
 
-  constructor(canvas: HTMLCanvasElement, private ruf: Rueckrufe) {
-    this.ctx = canvas.getContext("2d", { alpha: false })!;
+  // Zwei Ebenen: unten das Kamerafoto, darüber die Oberfläche mit einem Loch für das Foto
+  constructor(canvas: HTMLCanvasElement, fotos: HTMLCanvasElement, private schluessel: string | undefined, private ruf: Rueckrufe) {
+    this.ctx = canvas.getContext("2d")!;
+    this.fotoCtx = fotos.getContext("2d", { alpha: false })!;
+    this.fotoCtx.imageSmoothingQuality = "high";
     document.addEventListener("visibilitychange", this.sichtbar);
     this.verbinde();
   }
@@ -57,6 +63,7 @@ export class Verbindung {
     const ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/api/ws`);
     this.ws = ws;
     ws.binaryType = "arraybuffer";
+    ws.onopen = () => ws.send("K" + (this.schluessel ?? ""));        // mit Cookie nicht nötig und ohne Wirkung
     ws.onmessage = (e) => {
       this.pause = 500;
       this.empfange(new Uint8Array(e.data as ArrayBuffer));
@@ -79,6 +86,9 @@ export class Verbindung {
       case "B":                        // der Reihe nach, das Entpacken läuft nebenher
         this.schlange = this.schlange.then(() => this.male(inhalt)).catch(() => this.ws?.close());
         break;
+      case "J":
+        this.schlange = this.schlange.then(() => this.maleFoto(inhalt)).catch(() => {});
+        break;
       case "H": this.ruf.helligkeit(inhalt[0]); break;
       case "T": this.spiele(inhalt); break;
       case "X": this.still(); break;
@@ -97,10 +107,23 @@ export class Verbindung {
     const bild = this.ctx.createImageData(b, h);
     const ziel = new Uint32Array(bild.data.buffer);
     for (let i = 0; i < roh.length; i++) {
+      if (roh[i] === LOCH) { ziel[i] = 0; continue; }
       const p = roh[i], r = p >> 11, g = (p >> 5) & 63, bl = p & 31;
       ziel[i] = 0xff000000 | ((bl << 3 | bl >> 2) << 16) | ((g << 2 | g >> 4) << 8) | (r << 3 | r >> 2);
     }
     this.ctx.putImageData(bild, x, y);
+  }
+
+  private async maleFoto(d: Uint8Array<ArrayBuffer>) {
+    const kopf = new DataView(d.buffer, d.byteOffset, 8);
+    const f = this.fotoCtx, mass = f.canvas.width / this.ctx.canvas.width;
+    const [x, y, b, h] = [0, 2, 4, 6].map((i) => kopf.getUint16(i, true) * mass);
+    const foto = await createImageBitmap(new Blob([d.subarray(8)], { type: "image/jpeg" }));
+    const skala = Math.min(b / foto.width, h / foto.height), fb = foto.width * skala, fh = foto.height * skala;
+    f.fillStyle = "#0a0d12";
+    f.fillRect(x, y, b, h);
+    f.drawImage(foto, x + (b - fb) / 2, y + (h - fh) / 2, fb, fh);
+    foto.close();
   }
 
   // ---------- Ton ----------

@@ -5,6 +5,8 @@ services:
       args:
         # Nur nötig, wenn die API nicht auf demselben Raspi oder an einem anderen Port läuft
         API_URL: ${API_URL:-http://host.docker.internal:8090}
+        # Adresse von Home Assistant, damit die Karte dort angezeigt werden darf
+        HOME_ASSISTANT: ${HOME_ASSISTANT:-http://home.local http://homeassistant.local:8123}
     restart: unless-stopped
     ports:
       - "${WEB_PORT:-3090}:3000"
